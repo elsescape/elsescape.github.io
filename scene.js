@@ -125,7 +125,7 @@ function drawStars() {
   ctx.fillStyle = haze;
   ctx.fillRect(-630, -630, 1260, 1260);
   ctx.restore();
-  for (let i = 0; i < 175; i++) {
+  for (let i = 0; i < 245; i++) {
     const x = random() * w,
       y = random() * h * 0.55;
     const size = random(),
@@ -133,17 +133,25 @@ function drawStars() {
     const horizon = Math.max(0, Math.min(1, (0.53 - y / h) / 0.17));
     const nearMoon = Math.hypot(x - w * 0.735, y - h * 0.205);
     const moonFade = Math.min(1, nearMoon / 100);
-    const bright = size > 0.965;
-    const shimmer = 0.85 + 0.15 * Math.sin(time * (0.12 + size * 0.13) + phase);
-    const alpha = (bright ? 0.66 : 0.14 + size * 0.23) * horizon * moonFade * shimmer;
-    const radius = bright ? 1.15 : 0.35 + size * 0.4;
-    if (size > 0.88) {
-      const bloom = ctx.createRadialGradient(x, y, 0, x, y, bright ? 9 : 4);
-      bloom.addColorStop(0, `rgba(206,215,255,${alpha * 0.45})`);
-      bloom.addColorStop(0.25, `rgba(182,198,243,${alpha * 0.12})`);
-      bloom.addColorStop(1, 'rgba(182,198,243,0)');
+    const bright = size > 0.94;
+    const prominent = size > 0.985;
+    // Each star has its own phase and period; brightness ebbs without flashing.
+    const shimmer = bright
+      ? 0.72 +
+        0.22 * Math.sin(time * (0.45 + size * 0.3) + phase) +
+        0.06 * Math.sin(time * 1.1 + phase * 2)
+      : 0.84 + 0.16 * Math.sin(time * (0.2 + size * 0.3) + phase);
+    const alpha = (bright ? 0.95 : 0.18 + size * 0.3) * horizon * moonFade * shimmer;
+    const radius = prominent ? 1.65 : bright ? 1.15 : 0.35 + size * 0.45;
+    if (size > 0.82) {
+      const haloRadius = prominent ? 22 : bright ? 15 : 6;
+      const bloom = ctx.createRadialGradient(x, y, 0, x, y, haloRadius);
+      bloom.addColorStop(0, `rgba(224,230,255,${alpha * 0.65})`);
+      bloom.addColorStop(0.12, `rgba(199,213,255,${alpha * 0.24})`);
+      bloom.addColorStop(0.4, `rgba(172,185,239,${alpha * 0.07})`);
+      bloom.addColorStop(1, 'rgba(172,185,239,0)');
       ctx.fillStyle = bloom;
-      ctx.fillRect(x - 9, y - 9, 18, 18);
+      ctx.fillRect(x - haloRadius, y - haloRadius, haloRadius * 2, haloRadius * 2);
     }
     ctx.globalAlpha = alpha;
     ctx.fillStyle = i % 7 === 0 ? '#ead9eb' : '#d7e2ff';
@@ -152,13 +160,14 @@ function drawStars() {
     ctx.fill();
     if (bright) {
       ctx.strokeStyle = '#dce6ff';
-      ctx.lineWidth = 0.45;
-      ctx.globalAlpha = alpha * 0.3;
+      ctx.lineWidth = 0.5;
+      ctx.globalAlpha = alpha * 0.4;
+      const rayLength = (prominent ? 5.5 : 3.5) * (0.8 + shimmer * 0.2);
       ctx.beginPath();
-      ctx.moveTo(x - 3.5, y);
-      ctx.lineTo(x + 3.5, y);
-      ctx.moveTo(x, y - 3.5);
-      ctx.lineTo(x, y + 3.5);
+      ctx.moveTo(x - rayLength, y);
+      ctx.lineTo(x + rayLength, y);
+      ctx.moveTo(x, y - rayLength);
+      ctx.lineTo(x, y + rayLength);
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
