@@ -41,6 +41,88 @@ function terrain(points, bottom, colors, rows = 3) {
       polygon([b, d, c], colors[Math.floor(random() * colors.length)]);
     }
 }
+// Feathered atmosphere separates ridges without obscuring their low-poly silhouette.
+function valleyHaze(y, opacity) {
+  ctx.save();
+  ctx.translate(w * 0.69, h * y);
+  ctx.scale(1, 0.16);
+  const fog = ctx.createRadialGradient(0, 0, 0, 0, 0, 720);
+  fog.addColorStop(0, `rgba(157,160,203,${opacity})`);
+  fog.addColorStop(0.55, `rgba(133,142,190,${opacity * 0.45})`);
+  fog.addColorStop(1, 'rgba(133,142,190,0)');
+  ctx.fillStyle = fog;
+  ctx.fillRect(-720, -720, 1440, 1440);
+  ctx.restore();
+}
+function valleyDetails() {
+  // Broken moonlit faces follow the existing ridges, rather than outlining every facet.
+  for (const [points, color] of [
+    [
+      [
+        [0.56, 0.4],
+        [0.63, 0.52],
+        [0.59, 0.55],
+        [0.579, 0.465],
+      ],
+      '#c3bddb16',
+    ],
+    [
+      [
+        [0.96, 0.43],
+        [0.91, 0.57],
+        [0.94, 0.55],
+        [0.978, 0.5],
+      ],
+      '#d1c9e322',
+    ],
+    [
+      [
+        [0.61, 0.59],
+        [0.68, 0.68],
+        [0.635, 0.65],
+      ],
+      '#b1a9cb18',
+    ],
+    [
+      [
+        [0.89, 0.59],
+        [0.82, 0.7],
+        [0.872, 0.665],
+      ],
+      '#b3b6d71c',
+    ],
+    [
+      [
+        [0.68, 0.74],
+        [0.65, 0.79],
+        [0.61, 0.82],
+        [0.64, 0.78],
+      ],
+      '#a99ac61c',
+    ],
+    [
+      [
+        [0.82, 0.73],
+        [0.89, 0.79],
+        [0.86, 0.815],
+        [0.841, 0.77],
+      ],
+      '#a99bc51b',
+    ],
+  ])
+    polygon(points, color);
+}
+// Small, asymmetric rock outcrops give the foreground a sense of scale.
+function rock(x, y, size) {
+  const top = [x + size * 0.18, y - size * 0.62];
+  const shoulder = [x + size * 0.52, y - size * 0.47];
+  const foot = [x + size, y];
+  const split = [x + size * 0.42, y - size * 0.13];
+  polygon([[x, y], top, split], '#38324e');
+  polygon([top, shoulder, split], '#746780');
+  polygon([shoulder, foot, split], '#51455f');
+  polygon([[x, y], split, foot], '#40364f');
+}
 // Paint once at high resolution: subtle lunar seas and shallow, softly lit craters.
 function createMoonTexture() {
   const texture = document.createElement('canvas');
@@ -218,6 +300,28 @@ function draw() {
   ctx.rotate(-0.3);
   ctx.drawImage(moonTexture, -moonRadius, -moonRadius, moonRadius * 2, moonRadius * 2);
   ctx.restore();
+  // A quieter, distant ridge behind the main peaks adds aerial perspective.
+  polygon(
+    [
+      [-0.1, 0.64],
+      [0.12, 0.53],
+      [0.22, 0.56],
+      [0.34, 0.46],
+      [0.4, 0.49],
+      [0.47, 0.43],
+      [0.53, 0.48],
+      [0.64, 0.38],
+      [0.7, 0.42],
+      [0.79, 0.37],
+      [0.86, 0.45],
+      [0.97, 0.39],
+      [1.1, 0.48],
+      [1.1, 0.78],
+      [-0.1, 0.78],
+    ],
+    '#666481',
+  );
+  valleyHaze(0.55, 0.11);
   terrain(
     [
       [-0.1, 0.64],
@@ -236,6 +340,7 @@ function draw() {
     ['#50516e', '#575773', '#62617d', '#53536f', '#6c6884'],
     2,
   );
+  valleyHaze(0.62, 0.14);
   terrain(
     [
       [-0.1, 0.77],
@@ -293,7 +398,12 @@ function draw() {
     ['#303049', '#37334f', '#403958', '#463e60', '#4e4468'],
     3,
   );
+  valleyDetails();
   // A pale ribbon of sand leads beyond the familiar.
+  const pathLight = ctx.createLinearGradient(w * 0.72, h * 0.56, w * 0.56, h);
+  pathLight.addColorStop(0, '#b8aacb');
+  pathLight.addColorStop(0.45, '#9486a7');
+  pathLight.addColorStop(1, '#766983');
   polygon(
     [
       [0.724, 0.565],
@@ -332,7 +442,7 @@ function draw() {
       [0.6, 0.75],
       [0.651, 0.693],
     ],
-    '#88809d',
+    pathLight,
   );
   terrain(
     [
@@ -358,6 +468,12 @@ function draw() {
     ['#3d2f50', '#453457', '#4b385e', '#513c64'],
     2,
   );
+  // Sparse stone clusters stay beside the path and away from the main copy.
+  rock(0.83, 0.945, 0.043);
+  rock(0.875, 0.964, 0.021);
+  rock(0.946, 0.89, 0.03);
+  rock(0.21, 0.954, 0.026);
+  valleyHaze(0.79, 0.055);
   if (!atmosphere?.render(time)) moonlight();
   // Quiet windblown motes, confined to the landscape.
   for (let i = 0; i < 24; i++) {
