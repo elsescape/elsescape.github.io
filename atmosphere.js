@@ -3,7 +3,7 @@
 window.createAtmosphere = function (canvas) {
   const gl = canvas.getContext('webgl', {
     alpha: true,
-    premultipliedAlpha: false,
+    premultipliedAlpha: true,
     antialias: false,
     depth: false,
     powerPreference: 'low-power',
@@ -41,18 +41,22 @@ window.createAtmosphere = function (canvas) {
       float angle=atan(ray.x,max(ray.y,.025));
       // Low-frequency cloud cover: broad light, with no narrow angular stripes.
       float clouds=fbm(vec2(angle*2.0+time*.004,1.2+time*.003));
-      float direction=exp(-pow((angle+.18)/.88,2.0));
+      // GLSL pow is undefined for negative bases, including a square on some GPUs.
+      float angularDistance=(angle+.18)/.88;
+      float direction=exp(-angularDistance*angularDistance);
       float reach=smoothstep(.02,.32,ray.y)*exp(-distanceToMoon*1.8);
       float light=direction*reach*(.035+clouds*.055);
       // Wide, feathered mist banks drift at different speeds through the valley.
       float mistA=fbm(p*vec2(1.5,3.0)+vec2(-time*.008,time*.002));
       float mistB=fbm(p*vec2(2.2,4.0)+vec2(time*.005+4.0,-time*.001));
-      float valley=exp(-pow((p.y-.65)/.22,2.0));
+      float valleyDistance=(p.y-.65)/.22;
+      float valley=exp(-valleyDistance*valleyDistance);
       float fog=valley*(mistA*.045+mistB*.025);
       float halo=exp(-distanceToMoon*distanceToMoon*9.0)*.045;
       float alpha=clamp(light+fog+halo,0.0,.12);
       vec3 tint=mix(vec3(.66,.65,.88),vec3(.72,.81,1.0),exp(-distanceToMoon*2.0));
-      gl_FragColor=vec4(tint,alpha);
+      // Match the context's alpha convention for consistent browser compositing.
+      gl_FragColor=vec4(tint*alpha,alpha);
     }`;
   function compile(type, source) {
     const shader = gl.createShader(type);
