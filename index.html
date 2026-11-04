@@ -18,21 +18,12 @@
     <div class="page">
       <header>
         <a class="brand" href="./" aria-label="elsescape 平行宇宙首页">
-          <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
-            <path d="M5 26 18 5l13 21H5Z" stroke="currentColor" stroke-width="1.25" />
-            <path
-              d="m5 26 13-8 13 8M18 5v13l-5 8"
-              stroke="currentColor"
-              stroke-width="1.25"
-            />
-          </svg>
           <span>elsescape<span class="brand-cn">平行宇宙</span></span>
         </a>
         <button class="about-link" id="about-open">关于我们 <span>↗</span></button>
       </header>
       <main>
-        <p class="eyebrow"><span></span> SOMEWHERE BEYOND THE EVERYDAY</p>
-        <h1>日常之外，<br />另有<span class="elsewhere">天地</span>。</h1>
+        <h1>寻常之外，<br />另有<span class="elsewhere">天地</span>。</h1>
         <p class="intro">
           循着好奇，走向未曾想象的地方。<br />与平行宇宙一起，让可能发生。
         </p>
@@ -40,23 +31,19 @@
           去往别处 <span aria-hidden="true">↗</span>
         </button>
       </main>
-      <div class="scene-caption" aria-hidden="true">
-        <span class="caption-line"></span
-        ><span>THE OTHER SIDE<br /><small>另一种可能，正在远方</small></span>
-      </div>
       <footer>
         <span>© <span id="year">2026</span> ELSESCAPE</span>
       </footer>
     </div>
-    <dialog id="about">
+    <dialog id="about" aria-labelledby="about-title">
       <button class="close" aria-label="关闭">×</button>
       <p class="eyebrow">A DIFFERENT POSSIBILITY</p>
-      <h2>平行宇宙</h2>
-      <p class="dialog-en">elsescape</p>
+      <h2 class="brand dialog-brand" id="about-title">
+        <span>elsescape<span class="brand-cn">平行宇宙</span></span>
+      </h2>
       <p>
         我们相信，日常之外，总有新的可能。<br />保持好奇，跨出熟悉的边界，<br />让想象在更辽阔的地方生长。
       </p>
-      <span class="dialog-end">向未知，走一步。 ↗</span>
     </dialog>
     <script src="atmosphere.js"></script>
     <script src="scene.js"></script>
