@@ -256,6 +256,47 @@ function drawStars() {
   }
   seed = terrainSeed;
 }
+// A small, distant flock alternates quiet glides with a few unhurried wingbeats.
+function drawBirds() {
+  const flockX = w + 120 - ((time * 14 + 600) % (w + 400));
+  const flockY = h * 0.345 + Math.sin(time * 0.1) * 12;
+  ctx.save();
+  ctx.fillStyle = '#151a2b';
+  for (const [offsetX, offsetY, size, phase] of [
+    [0, 0, 7, 0],
+    [38, 13, 5.5, 1.7],
+    [72, -8, 4.5, 3.4],
+  ]) {
+    const x = flockX + offsetX;
+    const y = flockY + offsetY + Math.sin(time * 0.38 + phase) * 3;
+    // Wide, smooth fade zones keep the flock from popping at the edges of its route.
+    const visibility = Math.max(0, Math.min(1, (x + 60) / 140, (w + 100 - x) / 140));
+    const beating = Math.max(0, Math.sin(time * 0.32 + phase));
+    const wing = -0.25 + Math.sin(time * 3.8 + phase) * 0.52 * beating;
+    ctx.globalAlpha = visibility * 0.72;
+    ctx.save();
+    ctx.translate(x, y);
+    // Filled tapered wings, rather than a letter-like pair of straight strokes.
+    ctx.beginPath();
+    ctx.moveTo(0, 1);
+    ctx.bezierCurveTo(
+      -size * 0.3,
+      -size * 0.22,
+      -size * 0.7,
+      size * wing,
+      -size,
+      size * (wing + 0.12),
+    );
+    ctx.quadraticCurveTo(-size * 0.55, size * (wing + 0.2), -0.7, 2);
+    ctx.lineTo(0, 3.2);
+    ctx.lineTo(0.7, 2);
+    ctx.quadraticCurveTo(size * 0.55, size * (wing + 0.2), size, size * (wing + 0.12));
+    ctx.bezierCurveTo(size * 0.7, size * wing, size * 0.3, -size * 0.22, 0, 1);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
 function draw() {
   seed = 139;
   const sky = ctx.createLinearGradient(0, 0, w * 0.5, h);
@@ -300,6 +341,7 @@ function draw() {
   ctx.rotate(-0.3);
   ctx.drawImage(moonTexture, -moonRadius, -moonRadius, moonRadius * 2, moonRadius * 2);
   ctx.restore();
+  drawBirds();
   // A quieter, distant ridge behind the main peaks adds aerial perspective.
   polygon(
     [
