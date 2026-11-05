@@ -112,10 +112,15 @@ header {
   text-decoration-thickness: 1px;
   text-underline-offset: 6px;
 }
-.about-link span {
-  letter-spacing: 0;
-  line-height: 1;
-  font-size: 16px;
+.arrow {
+  display: block;
+  flex: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+.about-link .arrow {
+  width: 16px;
+  height: 16px;
   color: #d7c0ed;
 }
 main {
@@ -178,17 +183,9 @@ h1 {
   background: #fff1ff;
   box-shadow: inset 0 0 0 2px #9178a6;
 }
-.explore span {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.explore .arrow {
   width: 18px;
   height: 18px;
-  flex: none;
-  font-family: var(--font-latin), sans-serif;
-  font-size: 18px;
-  line-height: 1;
-  letter-spacing: 0;
 }
 footer {
   margin-top: auto;
