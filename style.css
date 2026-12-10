@@ -369,3 +369,6 @@ dialog p:not(.eyebrow) {
     background: linear-gradient(#070b1e99 0%, #070b1e55 40%, #070b1e00 65%);
   }
 }
+h1 .line {
+  white-space: nowrap;
+}
