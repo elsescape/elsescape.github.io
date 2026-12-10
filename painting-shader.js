@@ -45,8 +45,14 @@ uniform float4 uSwirls[3];
 uniform float3 uStars[8];
 // The moon (or the sun): where and how big.
 uniform float3 uMoon;
-// The cypress: where it stands across, and how high its tip is.
+// The cypress: where it stands across, and how high its tip is; a tip
+// below the foot of the picture is no cypress.
 uniform float2 uCypress;
+// The land: how much lower it lies, how hilly it is, how its hills are
+// placed, and how many windows are lit in the village.
+uniform float4 uLand;
+// How much the stars show: by day hardly at all.
+uniform float starry;
 
 float hash1(float2 p) {
   float3 p3 = fract(float3(p.x, p.y, p.x) * 0.1031);
@@ -76,19 +82,20 @@ float2 perp(float2 v) {
 
 // The land: three lines across, each filled down from it.
 float farTop(float x) {
-  return 612. + 24. * sin(x / 210. + 1.) + 11. * sin(x / 83. + 2.);
+  return 612. + uLand.x + uLand.y * (24. * sin(x / 210. + 1. + uLand.z) + 11. * sin(x / 83. + 2. + 2. * uLand.z));
 }
 float nearTop(float x) {
-  return 690. + 26. * sin(x / 290. + 2.5) + 9. * sin(x / 121. + 1.);
+  return 690. + 0.7 * uLand.x + uLand.y * (26. * sin(x / 290. + 2.5 + 1.3 * uLand.z) + 9. * sin(x / 121. + 1. + uLand.z));
 }
 float fieldTop(float x) {
-  return 774. + 20. * sin(x / 360. + 0.3) + 7. * sin(x / 150. + 2.);
+  return 774. + 0.4 * uLand.x + uLand.y * (20. * sin(x / 360. + 0.3 + 0.7 * uLand.z) + 7. * sin(x / 150. + 2. + 1.7 * uLand.z));
 }
 
 // The cypress, a dark flame: how far inside it a point is (1 at its middle,
 // 0 at its edge, less outside) and which side of its middle, -1 to 1.
 float2 cypressAt(float2 c) {
   float top = uCypress.y;
+  if (top > 990.) return float2(-1., 0.);
   // Below the foot of the picture it goes on down, as tall screens see.
   float t = min((c.y - top) / (1010. - top), 1.);
   if (t < 0.) return float2(-1., 0.);
@@ -135,7 +142,7 @@ float2 flowAt(float2 c, float reg) {
     }
     f += 3. * wheel(c - uMoon.xy, uMoon.z * 4.4);
     for (int i = 0; i < 8; i++) {
-      f += 2.6 * wheel(c - uStars[i].xy, uStars[i].z * 3.4);
+      f += 2.6 * starry * wheel(c - uStars[i].xy, uStars[i].z * 3.4);
     }
   } else if (reg < 2.5) {
     float top = reg < 1.5 ? farTop(c.x) : nearTop(c.x);
@@ -200,7 +207,7 @@ float3 skyColor(float2 c) {
     float breathe = 0.86 + 0.14 * sin(time * 1.3 + fi * 2.1);
     float near = smoothstep(s.z * 3.6 * breathe, s.z * 0.8, r);
     float rr = 0.5 + 0.5 * sin(r / (s.z * 0.55) - time * 1.2 - fi);
-    col = mix(col, mix(swirl, star, rr), near * 0.8);
+    col = mix(col, mix(swirl, star, rr), near * 0.8 * starry);
   }
   return col;
 }
@@ -217,7 +224,7 @@ float3 hillColor(float2 c, float reg) {
   float3 col = mix(hillNear, hillDab, (0.25 + 0.5 * n) * smoothstep(50., 0., below));
   // A village along the hill: a lit window here and there.
   float2 cell = floor(float2(c.x / 15., c.y / 11.));
-  float lit = step(hash1(cell + 7.), 0.045) * smoothstep(48., 18., below) * smoothstep(0., 8., below);
+  float lit = step(hash1(cell + 7.), 0.06 * uLand.w) * smoothstep(48., 18., below) * smoothstep(0., 8., below);
   return mix(col, lamp, lit);
 }
 
@@ -339,7 +346,7 @@ half4 main(float2 xy) {
       float twinkle = 0.9 + 0.1 * sin(time * 2.3 + float(i) * 1.7);
       float a = dab(p, st.xy, st.z * 0.7 * twinkle, aa);
       float3 heart = mix(star, orbCore, 0.5 + 0.5 * noise(p / 3.));
-      col = mix(col, heart, a);
+      col = mix(col, heart, a * smoothstep(0.35, 0.7, starry));
     }
     float2 dm = p - uMoon.xy;
     float a = dab(p, uMoon.xy, uMoon.z, aa);
